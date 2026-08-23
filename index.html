@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#f8eef2">
+<title>For Zy 🤍</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500&family=Parisienne&display=swap');
+
+:root{
+  --pink:#d9a8bb;
+  --pink-soft:#f2dfe7;
+  --pink-dark:#c48ba3;
+  --pink-inner:#e6c4d0;
+  --blue:#a9bfd2;
+  --ink:#4b4650;
+  --muted:#8c8490;
+}
+
+*{box-sizing:border-box}
+
+html,body{
+  margin:0;
+  min-height:100%;
+}
+
+body{
+  min-height:100vh;
+  overflow-x:hidden;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(217,168,187,.28), transparent 28%),
+    radial-gradient(circle at 85% 80%, rgba(169,191,210,.30), transparent 30%),
+    linear-gradient(145deg,#fbf5f6 0%,#eef4f7 100%);
+  color:var(--ink);
+  font-family:"DM Sans",sans-serif;
+}
+
+button{
+  font:inherit;
+  border:0;
+  cursor:pointer;
+}
+
+.scene{
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  padding:28px 18px;
+  position:relative;
+  isolation:isolate;
+}
+
+.glow{
+  position:fixed;
+  width:260px;
+  height:260px;
+  border-radius:50%;
+  filter:blur(55px);
+  opacity:.28;
+  z-index:-2;
+  pointer-events:none;
+}
+.glow.one{background:var(--pink);top:-80px;left:-90px}
+.glow.two{background:var(--blue);right:-100px;bottom:-90px}
+
+.dots{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:-1;
+  overflow:hidden;
+}
+.dot{
+  position:absolute;
+  width:4px;height:4px;
+  border-radius:50%;
+  background:rgba(255,255,255,.8);
+  box-shadow:0 0 10px rgba(255,255,255,.9);
+  animation:float 8s ease-in-out infinite;
+}
+@keyframes float{
+  0%,100%{transform:translateY(10px);opacity:.15}
+  50%{transform:translateY(-25px);opacity:.8}
+}
+
+.wrap{
+  width:min(470px,100%);
+  text-align:center;
+  transition:opacity .6s ease, transform .7s ease;
+}
+
+.intro{
+  margin-bottom:26px;
+}
+.eyebrow{
+  font-size:11px;
+  letter-spacing:.24em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:9px;
+}
+h1{
+  margin:0;
+  font-family:"Cormorant Garamond",serif;
+  font-size:clamp(36px,10vw,54px);
+  font-weight:500;
+  line-height:1;
+  color:#514b55;
+}
+.subtitle{
+  margin:13px 0 0;
+  font-size:13px;
+  color:#8d8790;
+}
+
+.envelope-stage{
+  width:min(390px,88vw);
+  aspect-ratio:1.48;
+  margin:0 auto 28px;
+  position:relative;
+}
+
+.envelope{
+  position:absolute;
+  inset:0;
+  filter:drop-shadow(0 16px 24px rgba(71,62,73,.14));
+  border-radius:9px;
+  transition:transform .55s cubic-bezier(.16,1,.3,1), filter .55s ease;
+}
+
+.envelope-stage:hover .envelope:not(.open){
+  transform:translateY(-3px);
+  filter:drop-shadow(0 20px 28px rgba(71,62,73,.18));
+}
+
+/* Base envelope container styling */
+.env-layer{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+}
+
+/* Layer 1: Solid Back Wall Inside Envelope */
+.env-back{
+  z-index:1;
+  background:var(--pink-inner);
+  border-radius:9px;
+}
+
+/* Layer 2: Letter Paper Inside Envelope */
+.letter-peek{
+  position:absolute;
+  z-index:2;
+  width:84%;
+  height:82%;
+  left:8%;
+  bottom:6%;
+  padding:20px;
+  background:linear-gradient(180deg,#fffdf9,#fff9f2);
+  border:1px solid rgba(125,105,112,.12);
+  border-radius:4px;
+  box-shadow:0 4px 12px rgba(80,68,78,.08);
+  transform:translateY(0);
+  transition:transform 1s cubic-bezier(.16,1,.3,1);
+}
+
+.paper-lines{
+  width:100%;
+  height:100%;
+  background:repeating-linear-gradient(
+    transparent,
+    transparent 15px,
+    rgba(140,120,128,.15) 15px,
+    rgba(140,120,128,.15) 16px
+  );
+  border-radius:2px;
+}
+
+/* Layer 3: Solid Front Cover & Side Flaps (Completely Opaque) */
+.env-front{
+  z-index:3;
+  pointer-events:none;
+}
+
+/* Layer 4: Top Opening Flap */
+.flap-wrapper{
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  z-index:4;
+  transform-origin:top center;
+  transition:transform .8s cubic-bezier(.16,1,.3,1);
+}
+
+/* Layer 5: Wax Seal */
+.seal{
+  position:absolute;
+  z-index:5;
+  left:50%;top:50%;
+  transform:translate(-50%,-50%);
+  width:54px;height:54px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:var(--pink-dark);
+  color:white;
+  font-family:"Parisienne",cursive;
+  font-size:26px;
+  box-shadow:0 4px 10px rgba(115,76,95,.25);
+  transition:opacity .3s ease, transform .4s ease;
+}
+
+/* Animation triggers when opening */
+.envelope.open .flap-wrapper{
+  transform:scaleY(-1);
+  z-index:1;
+}
+
+.envelope.open .seal{
+  opacity:0;
+  transform:translate(-50%,-50%) scale(.5);
+}
+
+.envelope.open .letter-peek{
+  transform:translateY(-48%);
+  transition-delay:.35s;
+}
+
+.open-btn{
+  padding:13px 22px;
+  border-radius:999px;
+  color:white;
+  background:linear-gradient(135deg,#c992aa,#91afc5);
+  box-shadow:0 9px 22px rgba(111,91,109,.18);
+  transition:transform .2s ease, box-shadow .2s ease, opacity .45s ease;
+}
+.open-btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(111,91,109,.24)}
+.open-btn:active{transform:translateY(0)}
+
+.hint{
+  margin-top:13px;
+  font-size:11px;
+  color:#a39aa3;
+}
+
+/* Fullscreen Overlay View */
+.letter-view{
+  position:fixed;
+  inset:0;
+  display:grid;
+  place-items:center;
+  padding:22px 15px;
+  background:rgba(245,239,242,.78);
+  backdrop-filter:blur(14px);
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transition:opacity .75s ease, visibility .75s ease;
+  z-index:20;
+}
+
+.letter-view.show{
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+}
+
+.paper{
+  width:min(650px,100%);
+  max-height:calc(100vh - 44px);
+  overflow:auto;
+  position:relative;
+  padding:44px clamp(24px,7vw,64px) 42px;
+  background:
+    linear-gradient(rgba(255,250,244,.97),rgba(255,250,244,.97)),
+    repeating-linear-gradient(0deg,rgba(120,95,80,.03) 0,rgba(120,95,80,.03) 1px,transparent 1px,transparent 4px);
+  border:1px solid rgba(111,91,84,.10);
+  box-shadow:0 25px 65px rgba(72,60,69,.20);
+  text-align:left;
+}
+
+.paper:before,.paper:after{
+  content:"";
+  position:absolute;
+  width:55px;height:55px;
+  border:1px solid rgba(217,168,187,.28);
+}
+.paper:before{
+  left:13px;top:13px;
+  border-right:0;border-bottom:0;
+}
+.paper:after{
+  right:13px;bottom:13px;
+  border-left:0;border-top:0;
+}
+
+.letter-heading{
+  text-align:center;
+  margin-bottom:30px;
+}
+.to{
+  font-family:"Parisienne",cursive;
+  font-size:31px;
+  color:#9c6680;
+}
+.months{
+  margin-top:8px;
+  font-size:10px;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:#a39aa0;
+}
+
+.letter-content{
+  font-family:"Cormorant Garamond",serif;
+  font-size:20px;
+  line-height:1.62;
+  color:#514a50;
+  white-space:pre-wrap;
+}
+
+.signature{
+  margin-top:32px;
+  text-align:right;
+  font-family:"Parisienne",cursive;
+  font-size:28px;
+  color:#8f6377;
+}
+
+.close{
+  display:block;
+  margin:25px auto 0;
+  background:transparent;
+  color:#9a9098;
+  font-size:11px;
+  letter-spacing:.08em;
+}
+
+@media(max-width:520px){
+  .scene{padding-top:20px}
+  .envelope-stage{width:min(360px,90vw)}
+  .paper{padding-top:36px}
+  .letter-content{font-size:18px}
+  .to{font-size:29px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{
+    animation-duration:.01ms!important;
+    transition-duration:.01ms!important;
+    scroll-behavior:auto!important;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="dots" aria-hidden="true">
+  <span class="dot" style="left:14%;top:18%;animation-delay:.3s"></span>
+  <span class="dot" style="left:78%;top:12%;animation-delay:1.7s"></span>
+  <span class="dot" style="left:87%;top:54%;animation-delay:3s"></span>
+  <span class="dot" style="left:23%;top:78%;animation-delay:2.2s"></span>
+  <span class="dot" style="left:61%;top:86%;animation-delay:4s"></span>
+</div>
+<div class="glow one"></div>
+<div class="glow two"></div>
+
+<main class="scene">
+  <section class="wrap" id="intro">
+    <div class="intro">
+      <div class="eyebrow">a little something for you</div>
+      <h1>For Zy 🤍</h1>
+      <p class="subtitle">I wrote you something...</p>
+    </div>
+
+    <div class="envelope-stage">
+      <div class="envelope" id="envelope">
+        <!-- Interior back wall -->
+        <div class="env-layer env-back"></div>
+
+        <!-- The paper sitting inside -->
+        <div class="letter-peek">
+          <div class="paper-lines"></div>
+        </div>
+
+        <!-- Solid Front Cover (SVG Side & Bottom Flaps) -->
+        <svg class="env-layer env-front" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <!-- Left Flap -->
+          <polygon points="0,0 48,50 0,100" fill="#f2dfe7" />
+          <!-- Right Flap -->
+          <polygon points="100,0 52,50 100,100" fill="#f2dfe7" />
+          <!-- Bottom Pocket Flap -->
+          <polygon points="0,100 50,48 100,100" fill="#ebd2dc" />
+        </svg>
+
+        <!-- Top Closing Flap -->
+        <div class="flap-wrapper">
+          <svg class="env-layer" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <polygon points="0,0 100,0 50,52" fill="#d9a8bb" />
+          </svg>
+        </div>
+
+        <!-- Wax Seal -->
+        <div class="seal">Z</div>
+      </div>
+    </div>
+
+    <button class="open-btn" id="openBtn">Open my letter 💌</button>
+    <div class="hint">take your time 🤍</div>
+  </section>
+</main>
+
+<section class="letter-view" id="letterView" aria-hidden="true">
+  <article class="paper">
+    <div class="letter-heading">
+      <div class="to">To my babyyyy,</div>
+      <div class="months">five months since we found each other</div>
+    </div>
+
+    <div class="letter-content" id="letterContent">
+
+Happy 5 months since we first found each other online. 🥹💖
+
+Grabe, 5 months naaaaaaa. If you told me five months ago nga kanang random person I met on Bumble would eventually become someone this important to me, I probably wouldn't believe you.
+
+It's crazy thinking about how one random conversation turned into all of this. From talking online for months, to finally meeting each other, and now… we're actually boyfriend and girlfriend na gyudddd 🥹💕
+
+We've had so many little moments on our first date that became special to me.
+
+Our little thumb wars are probably one of the funniest 😋 I don't even know how that became our thing, but we started doing it on our first date and somehow we still do it every time we see each other. It's such a small and silly thing, but I love that we have little things that are just 'ours'.
+
+And then todayyyy. 🥹 Our third date, and the day everything changed.
+
+I loved spending the day with you, but I think what I'll remember most is you giving me our little blue and pink bracelet and our matching ring. 💙🩷 They're simple things, but they're so special to me because they're now part of the memory of the day we became "us".
+
+And of course… the photobooth 😭 hahahahaha haynakoooo
+
+I really thought we were just taking cute pictures together, then you suddenly asked me to be your girlfriendddddd 🥹 whatttttt!? I was not expecting it at all, but of course, I said yes 😚😚😚
+
+Then when we were saying goodbye, after all the cheek kisses and that really long hug, I finally got to tell you what I had been wanting to say too.
+
+I love you, Zyan! 
+
+I didn't say it right away when you first told me because I wanted to say it when I knew I could finally say it as your girlfriend. And I'm really happy I waited 💕
+
+Thank you for all the little things you do that make me feel loved, bb 🥹 Your good morning messages, random reels, sweet messages, reassurance, little efforts, the way you remember the random things I tell you, and all the little updates you give me throughout your day.
+
+Even kanang mga things nga basin wala ra nimo githink nga big deal, they actually mean so much to me.
+
+And thank you pud for letting me know more of you. Not just the happy and sweet side, but even when you're tired, stressed, quiet, emotional, or just being random hehehehe. I like that slowly, I'm getting to know more and more about you.
+
+Five months isn't really that long if you think about it, pero grabe, look at how many memories we already haveee 🥹 And I know naa pa tay daghan kaayo nga things nga wala pa nato na experience together.
+
+More dates, more random walks, more food trips, more games, more pictures, more thumb wars mwehehehehe, more holding hands while walking, more kisses, more long hugs, and so many more memories 💖
+
+And honestly… I can see myself getting old with you, bb 💕
+
+You are my Zyan, my baby, my crush, my love, my boyfriend, my future hubbyyyy 😚
+
+I hope we keep choosing each other, growing together, and finding little reasons to make each other happy along the way.
+
+Thank you for choosing me, my loveeeee 🥹💖
+Thank you for loving me.
+And thank you for being someone nga I can be completely myself with.
+
+I really didn't expect that five months ago, that random Bumble conversation would lead me here. But I'm really, really happy it didddd 🥹
+
+I love youuu, babyyyy! Mwah mwahhhhh 😚💕
+
+Happy 5 months, and happy first day of ussss 🥹💖
+
+Here's to many, many more. 🫶🏻</div>
+
+    <div class="signature">Here's to foreverrrrr 💖</div>
+
+    <button class="close" id="closeBtn">close letter</button>
+  </article>
+</section>
+
+<script>
+const envelope = document.getElementById("envelope");
+const openBtn = document.getElementById("openBtn");
+const letterView = document.getElementById("letterView");
+const closeBtn = document.getElementById("closeBtn");
+const paper = letterView.querySelector(".paper");
+
+openBtn.addEventListener("click", () => {
+  envelope.classList.add("open");
+  openBtn.disabled = true;
+  openBtn.style.opacity = ".35";
+  openBtn.style.pointerEvents = "none";
+
+  const envRect = envelope.getBoundingClientRect();
+  const envCenterX = envRect.left + envRect.width / 2;
+  const envCenterY = envRect.top + envRect.height / 2;
+
+  setTimeout(() => {
+    const offsetX = envCenterX - window.innerWidth / 2;
+    const offsetY = envCenterY - window.innerHeight / 2;
+
+    paper.style.transition = "none";
+    paper.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(.35)`;
+    paper.style.opacity = "0";
+    void paper.offsetWidth;
+
+    letterView.classList.add("show");
+    letterView.setAttribute("aria-hidden", "false");
+
+    requestAnimationFrame(() => {
+      paper.style.transition = "transform 1s cubic-bezier(.16,1,.3,1), opacity .7s ease";
+      paper.style.transform = "translate(0,0) scale(1)";
+      paper.style.opacity = "1";
+    });
+  }, 1300);
+});
+
+closeBtn.addEventListener("click", () => {
+  letterView.classList.remove("show");
+  letterView.setAttribute("aria-hidden","true");
+
+  paper.style.transition = "";
+  paper.style.transform = "";
+  paper.style.opacity = "";
+
+  setTimeout(() => {
+    envelope.classList.remove("open");
+    openBtn.disabled = false;
+    openBtn.style.opacity = "1";
+    openBtn.style.pointerEvents = "auto";
+  }, 500);
+});
+</script>
+</body>
+</html>
